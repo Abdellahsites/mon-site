@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>حاسبة تسعير المنتجات | ريال سعودي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#0f766e; --primary-light:#14b8a6;
+  --text:#0f172a; --muted:#64748b; --border:#e2e8f0;
+  --danger:#dc2626; --success:#16a34a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  background:linear-gradient(165deg,#ecfeff 0%,#f1f5f9 35%,#f8fafc 100%);
+  background-attachment:fixed;
+  color:var(--text);
+  padding:14px 12px 56px;
+  font-size:15px; line-height:1.6;
+  min-height:100vh;
+}
+.app{max-width:560px;margin:0 auto}
+
+/* ===== Header ===== */
+.header{text-align:center;padding:16px 8px 22px}
+.header h1{
+  margin:0 0 6px;font-size:1.45rem;font-weight:900;
+  color:#0f766e;letter-spacing:-.3px;
+}
+.header p{margin:0;color:var(--muted);font-size:.88rem}
+
+/* ===== Cards ===== */
+.card{
+  background:#fff;border-radius:18px;padding:18px 16px;margin-bottom:14px;
+  box-shadow:0 1px 2px rgba(15,23,42,.04),0 10px 28px -14px rgba(15,23,42,.14);
+  border:1px solid #eef2f6;
+}
+.section-title{
+  margin:0 0 14px;font-size:1.02rem;font-weight:800;
+  display:flex;align-items:center;gap:9px;color:var(--text);
+}
+.section-title::before{
+  content:"";width:4px;height:19px;border-radius:4px;flex:none;
+  background:linear-gradient(180deg,#14b8a6,#0f766e);
+}
+.hint{margin:-9px 0 14px;font-size:.79rem;color:#94a3b8}
+
+/* ===== Fields ===== */
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+.field label{
+  display:block;font-size:.87rem;font-weight:600;
+  color:#334155;margin-bottom:6px;
+}
+input[type=text],input[type=number],input[type=tel],input[type=email]{
+  width:100%;padding:12px 14px;border:1.5px solid var(--border);
+  border-radius:12px;font-size:1rem;font-family:inherit;
+  background:#f8fafc;color:var(--text);transition:.18s;outline:none;
+  -moz-appearance:textfield;
+}
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus{
+  border-color:var(--primary-light);background:#fff;
+  box-shadow:0 0 0 4px rgba(20,184,166,.13);
+}
+.input-wrap{position:relative}
+.input-wrap input{padding-left:48px}
+.input-wrap .unit{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  font-size:.83rem;font-weight:700;color:#94a3b8;pointer-events:none;
+}
+
+.grid{display:grid;grid-template-columns:1fr;column-gap:12px}
+@media(min-width:430px){ .grid.two{grid-template-columns:1fr 1fr} }
+
+/* ===== Segmented margin ===== */
+.segmented{display:flex;gap:8px;margin-bottom:10px}
+.segmented button{
+  flex:1;padding:10px 6px;border:1.5px solid var(--border);
+  background:#f8fafc;border-radius:11px;font-family:inherit;
+  font-weight:700;font-size:.93rem;color:#475569;
+  cursor:pointer;transition:.15s;
+}
+.segmented button.active{
+  background:linear-gradient(135deg,#14b8a6,#0f766e);
+  border-color:#0f766e;color:#fff;
+  box-shadow:0 7px 18px -9px rgba(15,118,110,.95);
+}
+.segmented button:active{transform:scale(.97)}
+
+/* ===== Results ===== */
+.results{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.result-item{
+  background:#f8fafc;border:1px solid #eef2f6;border-radius:14px;
+  padding:12px 8px;text-align:center;
+}
+.result-item .result-label{
+  display:block;font-size:.71rem;color:var(--muted);
+  font-weight:600;margin-bottom:4px;line-height:1.35;
+}
+.result-item .result-value{
+  display:block;font-size:1.12rem;font-weight:800;color:var(--text);
+  font-variant-numeric:tabular-nums;letter-spacing:-.4px;
+}
+.result-item.highlight{
+  grid-column:1/-1;
+  background:linear-gradient(135deg,#0f766e,#14b8a6);
+  border:none;color:#fff;padding:18px 12px;
+  box-shadow:0 12px 32px -14px rgba(15,118,110,.85);
+}
+.result-item.highlight .result-label{color:rgba(255,255,255,.86);font-size:.8rem}
+.result-item.highlight .result-value{color:#fff;font-size:1.85rem;font-weight:900}
+.result-item.highlight .result-sub{
+  display:block;font-size:.67rem;color:rgba(255,255,255,.75);margin-top:5px;
+}
+.result-item.profit .result-value{color:var(--success)}
+
+.warn{
+  display:none;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;
+  border-radius:11px;padding:10px 12px;font-size:.85rem;font-weight:600;
+  margin-bottom:12px;text-align:center;
+}
+
+/* ===== Buttons ===== */
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:13px 10px;border:none;border-radius:13px;
+  font-family:inherit;font-size:.9rem;font-weight:700;
+  cursor:pointer;transition:.15s;color:#fff;
+}
+.btn:active{transform:scale(.97)}
+.btn-wide{grid-column:1/-1}
+.btn-save{background:linear-gradient(135deg,#0f766e,#14b8a6)}
+.btn-wa{background:linear-gradient(135deg,#25D366,#128C7E)}
+.btn-mail{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+.btn-copy{background:linear-gradient(135deg,#64748b,#475569)}
+.btn-print{background:linear-gradient(135deg,#f59e0b,#d97706)}
+.btn-reset{background:#fff;border:1.5px solid #fecaca;color:var(--danger)}
+
+/* ===== History ===== */
+.history-item{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:11px 13px;border-radius:13px;background:#f8fafc;
+  border:1px solid #eef2f6;margin-bottom:9px;
+}
+.history-item:last-child{margin-bottom:0}
+.h-name{font-weight:700;font-size:.92rem;color:var(--text)}
+.h-meta{font-size:.75rem;color:var(--muted);margin-top:2px}
+.h-meta b{color:var(--primary)}
+.h-actions{display:flex;gap:6px;flex:none}
+.icon-btn{
+  width:36px;height:36px;border-radius:10px;border:1.5px solid var(--border);
+  background:#fff;font-size:.95rem;cursor:pointer;transition:.15s;
+  display:flex;align-items:center;justify-content:center;
+}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn.del{border-color:#fecaca;color:var(--danger)}
+.empty{text-align:center;color:#94a3b8;font-size:.85rem;padding:14px 0}
+
+/* ===== Toast ===== */
+.toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(24px);
+  background:#0f172a;color:#fff;padding:12px 22px;border-radius:13px;
+  font-size:.88rem;font-weight:600;opacity:0;pointer-events:none;
+  transition:.25s cubic-bezier(.2,.8,.2,1);z-index:999;
+  box-shadow:0 12px 34px -12px rgba(0,0,0,.6);max-width:88vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== Print ===== */
+@media print{
+  body{background:#fff;padding:0}
+  .no-print{display:none!important}
+  .card{box-shadow:none;border:1px solid #ddd;page-break-inside:avoid;margin-bottom:10px}
+  .result-item.highlight{background:#0f766e!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="header">
+    <h1>🧮 حاسبة تسعير المنتجات</h1>
+    <p>احسب تكلفة منتجك وسعر البيع المناسب</p>
+  </header>
+
+  <!-- معلومات المنتج -->
+  <section class="card">
+    <h2 class="section-title">معلومات المنتج</h2>
+    <div class="field">
+      <label for="productName">اسم المنتج</label>
+      <input type="text" id="productName" placeholder="مثال: كيكة التمر" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>العملة المستخدمة</label>
+      <input type="text" value="🇸🇦 ريال سعودي (SAR)" readonly style="background:#f1f5f9;color:#64748b;font-weight:600">
+    </div>
+  </section>
+
+  <!-- التكاليف -->
+  <section class="card">
+    <h2 class="section-title">تكاليف الإنتاج</h2>
+    <p class="hint">أدخل جميع التكاليف بنفس العملة (ريال سعودي)</p>
+
+    <div class="field">
+      <label for="materials">1. تكلفة المواد الأولية</label>
+      <div class="input-wrap">
+        <input type="number" id="materials" inputmode="decimal" min="0" step="0.01" value="8">
+        <span class="unit">ر.س</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="labor">2. تكلفة العمل</label>
+      <div class="input-wrap">
+        <input type="number" id="labor" inputmode="decimal" min="0" step="0.01" value="12">
+        <span class="unit">ر.س</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="utilities">3. الغاز والكهرباء والماء</label>
+      <div class="input-wrap">
+        <input type="number" id="utilities" inputmode="decimal" min="0" step="0.01" value="1">
+        <span class="unit">ر.س</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="packaging">4. التغليف</label>
+      <div class="input-wrap">
+        <input type="number" id="packaging" inputmode="decimal" min="0" step="0.01" value="2">
+        <span class="unit">ر.س</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="other">5. مصاريف أخرى</label>
+      <div class="input-wrap">
+        <input type="number" id="other" inputmode="decimal" min="0" step="0.01" value="1">
+        <span class="unit">ر.س</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- الإنتاج وهامش الربح -->
+  <section class="card">
+    <h2 class="section-title">الإنتاج وهامش الربح</h2>
+
+    <div class="grid two">
+      <div class="field">
+        <label for="produced">6. عدد القطع المنتجة</label>
+        <input type="number" id="produced" inputmode="numeric" min="0" step="1" value="20">
+      </div>
+      <div class="field">
+        <label for="damaged">7. القطع التالفة</label>
+        <input type="number" id="damaged" inputmode="numeric" min="0" step="1" value="0">
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:14px">
+      <label for="margin">8. هامش الربح المطلوب</label>
+      <div class="segmented" id="marginPresets">
+        <button type="button" data-margin="50">50%</button>
+        <button type="button" data-margin="10">10%</button>
+        <button type="button" data-margin="75">75%</button>
+      </div>
+      <div class="input-wrap">
+        <input type="number" id="margin" inputmode="decimal" min="0" step="1" value="50">
+        <span class="unit">%</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- النتائج -->
+  <section class="card">
+    <h2 class="section-title">نتائج الحساب</h2>
+    <div class="warn" id="warn"></div>
+
+    <div class="results">
+      <div class="result-item highlight">
+        <span class="result-label">سعر البيع المقترح للقطعة</span>
+        <span class="result-value" id="rSelling">2.40 ر.س</span>
+        <span class="result-sub">بنفس العملة التي أدخلتها، قبل إضافة أي ضريبة غير محسوبة</span>
+      </div>
+
+      <div class="result-item">
+        <span class="result-label">إجمالي تكلفة الإنتاج</span>
+        <span class="result-value" id="rTotalCost">24.00 ر.س</span>
+      </div>
+
+      <div class="result-item">
+        <span class="result-label">عدد القطع القابلة للبيع</span>
+        <span class="result-value" id="rSellable">20</span>
+      </div>
+
+      <div class="result-item">
+        <span class="result-label">تكلفة القطعة الواحدة</span>
+        <span class="result-value" id="rCostPiece">1.20 ر.س</span>
+      </div>
+
+      <div class="result-item profit">
+        <span class="result-label">الربح الإجمالي للقطعة</span>
+        <span class="result-value" id="rProfitPiece">1.20 ر.س</span>
+      </div>
+
+      <div class="result-item profit">
+        <span class="result-label">إجمالي الربح المتوقع</span>
+        <span class="result-value" id="rTotalProfit">24.00 ر.س</span>
+      </div>
+
+      <div class="result-item">
+        <span class="result-label">إجمالي الإيراد المتوقع</span>
+        <span class="result-value" id="rTotalRevenue">48.00 ر.س</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- الإرسال -->
+  <section class="card no-print">
+    <h2 class="section-title">إرسال النتائج</h2>
+    <p class="hint">اترك رقم الجوال فارغاً لإرسال النتائج لأي جهة تختارها</p>
+
+    <div class="grid two">
+      <div class="field">
+        <label for="phone">رقم واتساب (اختياري)</label>
+        <input type="tel" id="phone" inputmode="tel" placeholder="05xxxxxxxx">
+      </div>
+      <div class="field">
+        <label for="email">البريد الإلكتروني (اختياري)</label>
+        <input type="email" id="email" inputmode="email" placeholder="name@mail.com">
+      </div>
+    </div>
+
+    <div class="actions" style="margin-top:14px">
+      <button class="btn btn-save btn-wide" id="btnSave">💾 حفظ العملية في السجل</button>
+      <button class="btn btn-copy" id="btnCopy">📋 نسخ النص</button>
+      <button class="btn btn-print" id="btnPrint">🖨️ طباعة / PDF</button>
+      <button class="btn btn-wa btn-wide" id="btnWa">📲 إرسال عبر واتساب</button>
+      <button class="btn btn-mail btn-wide" id="btnMail">✉️ إرسال عبر البريد</button>
+      <button class="btn btn-reset btn-wide" id="btnReset">↻ إعادة تعيين الحاسبة</button>
+    </div>
+  </section>
+
+  <!-- السجل -->
+  <section class="card no-print">
+    <h2 class="section-title">سجل العمليات المحفوظة</h2>
+    <div id="historyList"></div>
+    <div class="empty" id="historyEmpty">لا توجد عمليات محفوظة بعد</div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const CUR = 'ر.س';
+  const STORE_CUR = 'pricing_current_v1';
+  const STORE_HIST = 'pricing_history_v1';
+
+  /* ---------- Helpers ---------- */
+  function num(id){
+    const el = $(id);
+    if(!el) return 0;
+    const v = parseFloat(el.value);
+    return isFinite(v) ? v : 0;
+  }
+  function fmt(n){
+    if(!isFinite(n)) n = 0;
+    return n.toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+  }
+  function today(){
+    const d = new Date();
+    return d.getDate() + '/' + (d.getMonth()+1) + '/' + d.getFullYear();
+  }
+  let toastTimer;
+  function toast(msg){
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+  }
+
+  /* ---------- State ---------- */
+  function getState(){
+    return {
+      productName: $('productName').value.trim(),
+      materials: num('materials'),
+      labor: num('labor'),
+      utilities: num('utilities'),
+      packaging: num('packaging'),
+      other: num('other'),
+      produced: num('produced'),
+      damaged: num('damaged'),
+      margin: num('margin'),
+      phone: $('phone').value.trim(),
+      email: $('email').value.trim()
+    };
+  }
+
+  function calc(s){
+    const totalCost = s.materials + s.labor + s.utilities + s.packaging + s.other;
+    const sellable  = Math.max(0, s.produced - s.damaged);
+    const costPerPiece  = sellable > 0 ? totalCost / sellable : 0;
+    const profitPerPiece = costPerPiece * (s.margin / 100);
+    const sellingPrice  = costPerPiece + profitPerPiece;
+    const totalProfit   = profitPerPiece * sellable;
+    const totalRevenue  = sellingPrice * sellable;
+    return {totalCost, sellable, costPerPiece, profitPerPiece, sellingPrice, totalProfit, totalRevenue};
+  }
+
+  /* ---------- Render ---------- */
+  function render(){
+    const s = getState();
+    const r = calc(s);
+
+    $('rSelling').textContent      = fmt(r.sellingPrice) + ' ' + CUR;
+    $('rTotalCost').textContent    = fmt(r.totalCost) + ' ' + CUR;
+    $('rSellable').textContent     = r.sellable;
+    $('rCostPiece').textContent    = fmt(r.costPerPiece) + ' ' + CUR;
+    $('rProfitPiece').textContent  = fmt(r.profitPerPiece) + ' ' + CUR;
+    $('rTotalProfit').textContent  = fmt(r.totalProfit) + ' ' + CUR;
+    $('rTotalRevenue').textContent = fmt(r.totalRevenue) + ' ' + CUR;
+
+    const warn = $('warn');
+    if(s.produced <= 0){
+      warn.textContent = '⚠️ أدخل عدد القطع المنتجة';
+      warn.style.display = 'block';
+    } else if(r.sellable <= 0){
+      warn.textContent = '⚠️ عدد القطع التالفة يساوي أو أكبر من القطع المنتجة';
+      warn.style.display = 'block';
+    } else {
+      warn.style.display = 'none';
+    }
+
+    syncMarginButtons();
+    saveCurrent(s);
+    return {s, r};
+  }
+
+  function syncMarginButtons(){
+    const v = num('margin');
+    document.querySelectorAll('#marginPresets button').forEach(b => {
+      b.classList.toggle('active', parseFloat(b.dataset.margin) === v);
+    });
+  }
+
+  /* ---------- Persistence ---------- */
+  function saveCurrent(s){
+    try{ localStorage.setItem(STORE_CUR, JSON.stringify(s)); }catch(e){}
+  }
+  function loadCurrent(){
+    try{
+      const raw = localStorage.getItem(STORE_CUR);
+      if(!raw) return;
+      const s = JSON.parse(raw);
+      if(s.productName !== undefined) $('productName').value = s.productName;
+      ['materials','labor','utilities','packaging','other','produced','damaged','margin','phone','email']
+        .forEach(k => { if(s[k] !== undefined && s[k] !== '') $(k).value = s[k]; });
+    }catch(e){}
+  }
+  function loadHistory(){
+    try{ return JSON.parse(localStorage.getItem(STORE_HIST) || '[]'); }
+    catch(e){ return []; }
+  }
+  function storeHistory(list){
+    try{ localStorage.setItem(STORE_HIST, JSON.stringify(list.slice(0, 60))); }catch(e){}
+  }
+
+  /* ---------- Message ---------- */
+  function buildMessage(s, r){
+    const L = '━━━━━━━━━━━━━━━';
+    const name = s.productName || 'منتج بدون اسم';
+    return [
+      '🧮 *حاسبة تسعير المنتجات*',
+      L,
+      '📦 المنتج: ' + name,
+      '💵 العملة: ريال سعودي (SAR)',
+      '📅 التاريخ: ' + today(),
+      '',
+      '*التكاليف:*',
+      '• المواد الأولية: ' + fmt(s.materials) + ' ' + CUR,
+      '• العمل: ' + fmt(s.labor) + ' ' + CUR,
+      '• الغاز والكهرباء والماء: ' + fmt(s.utilities) + ' ' + CUR,
+      '• التغليف: ' + fmt(s.packaging) + ' ' + CUR,
+      '• مصاريف أخرى: ' + fmt(s.other) + ' ' + CUR,
+      '• *إجمالي التكلفة: ' + fmt(r.totalCost) + ' ' + CUR + '*',
+      '',
+      '*الإنتاج:*',
+      '• القطع المنتجة: ' + s.produced,
+      '• القطع التالفة: ' + s.damaged,
+      '• القطع القابلة للبيع: ' + r.sellable,
+      '',
+      '*النتائج:*',
+      '• تكلفة القطعة الواحدة: ' + fmt(r.costPerPiece) + ' ' + CUR,
+      '• هامش الربح: ' + s.margin + '%',
+      '• الربح للقطعة: ' + fmt(r.profitPerPiece) + ' ' + CUR,
+      '• *سعر البيع المقترح: ' + fmt(r.sellingPrice) + ' ' + CUR + '*',
+      '• إجمالي الربح المتوقع: ' + fmt(r.totalProfit) + ' ' + CUR,
+      '• إجمالي الإيراد المتوقع: ' + fmt(r.totalRevenue) + ' ' + CUR,
+      L,
+      '_سعر البيع قبل أي ضريبة غير محسوبة_'
+    ].join('\n');
+  }
+
+  function normalizePhone(p){
+    let d = (p || '').replace(/\D/g, '');
+    if(!d) return '';
+    if(d.startsWith('966')) return d;
+    if(d.startsWith('0')) return '966' + d.slice(1);
+    if(d.length === 9 && d.startsWith('5')) return '966' + d;
+    return d;
+  }
+
+  /* ---------- Actions ---------- */
+  $('btnWa').addEventListener('click', () => {
+    const {s, r} = render();
+    const text = buildMessage(s, r);
+    const phone = normalizePhone(s.phone);
+    const url = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text);
+    window.open(url, '_blank');
+  });
+
+  $('btnMail').addEventListener('click', () => {
+    const {s, r} = render();
+    const text = buildMessage(s, r);
+    const subject = 'تسعير المنتج: ' + (s.productName || 'بدون اسم');
+    const url = 'mailto:' + encodeURIComponent(s.email || '') +
+                '?subject=' + encodeURIComponent(subject) +
+                '&body=' + encodeURIComponent(text);
+    window.location.href = url;
+  });
+
+  $('btnCopy').addEventListener('click', () => {
+    const {s, r} = render();
+    const text = buildMessage(s, r);
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text)
+        .then(() => toast('✅ تم نسخ النتائج'))
+        .catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  });
+
+  function fallbackCopy(text){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try{
+      document.execCommand('copy');
+      toast('✅ تم نسخ النتائج');
+    }catch(e){
+      toast('❌ تعذر النسخ');
+    }
+    document.body.removeChild(ta);
+  }
+
+  $('btnPrint').addEventListener('click', () => {
+    render();
+    window.print();
+  });
+
+  $('btnSave').addEventListener('click', () => {
+    const {s, r} = render();
+    const list = loadHistory();
+    list.unshift({
+      id: Date.now(),
+      date: today(),
+      state: s,
+      results: r
+    });
+    storeHistory(list);
+    renderHistory();
+    toast('💾 تم حفظ العملية');
+  });
+
+  $('btnReset').addEventListener('click', () => {
+    if(!confirm('هل تريد إعادة تعيين جميع الحقول؟')) return;
+    $('productName').value = '';
+    $('materials').value = 8;
+    $('labor').value = 12;
+    $('utilities').value = 1;
+    $('packaging').value = 2;
+    $('other').value = 1;
+    $('produced').value = 20;
+    $('damaged').value = 0;
+    $('margin').value = 50;
+    $('phone').value = '';
+    $('email').value = '';
+    render();
+    toast('↻ تمت إعادة التعيين');
+  });
+
+  /* ---------- History UI ---------- */
+  function renderHistory(){
+    const list = loadHistory();
+    const box = $('historyList');
+    const empty = $('historyEmpty');
+
+    if(!list.length){
+      box.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    box.innerHTML = list.map((h, i) => {
+      const nm = (h.state && h.state.productName) ? h.state.productName : 'منتج بدون اسم';
+      const price = h.results ? fmt(h.results.sellingPrice) : '0.00';
+      return '' +
+        '<div class="history-item">' +
+          '<div class="h-info">' +
+            '<div class="h-name">' + esc(nm) + '</div>' +
+            '<div class="h-meta">' + esc(h.date || '') + ' • سعر البيع: <b>' + price + ' ' + CUR + '</b></div>' +
+          '</div>' +
+          '<div class="h-actions">' +
+            '<button class="icon-btn" data-load="' + i + '" title="تحميل">↺</button>' +
+            '<button class="icon-btn del" data-del="' + i + '" title="حذف">🗑</button>' +
+          '</div>' +
+        '</div>';
+    }).join('');
+  }
+
+  $('historyList').addEventListener('click', (e) => {
+    const loadBtn = e.target.closest('[data-load]');
+    const delBtn  = e.target.closest('[data-del]');
+    const list = loadHistory();
+
+    if(loadBtn){
+      const i = parseInt(loadBtn.dataset.load, 10);
+      const h = list[i];
+      if(!h) return;
+      const s = h.state;
+      $('productName').value = s.productName || '';
+      ['materials','labor','utilities','packaging','other','produced','damaged','margin','phone','email']
+        .forEach(k => { if(s[k] !== undefined) $(k).value = s[k]; });
+      render();
+      window.scrollTo({top:0, behavior:'smooth'});
+      toast('↺ تم تحميل العملية');
+    }
+
+    if(delBtn){
+      const i = parseInt(delBtn.dataset.del, 10);
+      list.splice(i, 1);
+      storeHistory(list);
+      renderHistory();
+      toast('🗑 تم الحذف');
+    }
+  });
+
+  /* ---------- Events ---------- */
+  document.querySelectorAll('#marginPresets button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $('margin').value = btn.dataset.margin;
+      render();
+    });
+  });
+
+  ['productName','materials','labor','utilities','packaging','other',
+   'produced','damaged','margin','phone','email'].forEach(id => {
+    const el = $(id);
+    if(el){
+      el.addEventListener('input', render);
+      el.addEventListener('change', render);
+    }
+  });
+
+  /* ---------- Init ---------- */
+  loadCurrent();
+  render();
+  renderHistory();
+  syncMarginButtons();
+
+})();
+</script>
+</body>
+</html>
